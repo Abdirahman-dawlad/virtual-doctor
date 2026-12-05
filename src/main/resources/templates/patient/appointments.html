@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My appointments')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<main class="container py-4">
+    <h1 class="h3 mb-3">My appointments</h1>
+    <p class="text-muted" th:if="${appointments.empty}">You have no appointments yet. <a th:href="@{/doctors}">Find a doctor</a>.</p>
+    <div class="table-responsive" th:unless="${appointments.empty}">
+        <table class="table align-middle">
+            <thead><tr><th>Date</th><th>Doctor</th><th>Specialty</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${appointments}">
+                <td th:text="${#temporals.format(a.startTime, 'EEE dd MMM yyyy, HH:mm')}"></td>
+                <td th:text="${a.doctor.displayName}"></td>
+                <td th:text="${a.doctor.specialty.name}"></td>
+                <td><span th:replace="~{fragments/layout :: badge(${a.status})}"></span></td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-primary" th:href="@{/patient/appointments/{id}(id=${a.id})}">Details</a>
+                    <button class="btn btn-sm btn-outline-danger" type="button" th:if="${a.cancellable}"
+                            th:attr="data-cancel-appointment=${a.id}">Cancel</button>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="small text-muted">Patients can cancel up to 24 hours before the appointment; the simulated payment is refunded.</p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

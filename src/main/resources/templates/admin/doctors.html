@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Doctors')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<main class="container py-4">
+    <h1 class="h3 mb-3">Doctors</h1>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Name</th><th>Email</th><th>Specialty</th><th>License</th><th>Fee</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="d : ${doctors}">
+                <td th:text="${d.displayName}"></td>
+                <td th:text="${d.user.email}"></td>
+                <td th:text="${d.specialty.name}"></td>
+                <td th:text="${d.licenseNumber}"></td>
+                <td th:text="${#numbers.formatDecimal(d.consultationFee, 1, 2)} + ' EUR'"></td>
+                <td>
+                    <span class="badge text-bg-success" th:if="${d.approved}">Approved</span>
+                    <span class="badge text-bg-warning" th:unless="${d.approved}">Pending / inactive</span>
+                </td>
+                <td class="text-end">
+                    <form method="post" th:unless="${d.approved}" th:action="@{/admin/doctors/{id}/approve(id=${d.id})}">
+                        <button class="btn btn-sm btn-success" type="submit">Approve</button></form>
+                    <form method="post" th:if="${d.approved}" th:action="@{/admin/doctors/{id}/deactivate(id=${d.id})}">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Deactivate</button></form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

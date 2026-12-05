@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('All appointments')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <h1 class="h3 mb-3">All appointments</h1>
+    <form class="row g-2 mb-3" method="get" th:action="@{/admin/appointments}">
+        <div class="col-md-4">
+            <select class="form-select" name="status" onchange="this.form.submit()">
+                <option value="">All statuses</option>
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == status}"></option>
+            </select>
+        </div>
+    </form>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>#</th><th>When</th><th>Patient</th><th>Doctor</th><th>Status</th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${appointments.content}">
+                <td th:text="${a.id}"></td>
+                <td th:text="${#temporals.format(a.startTime, 'dd MMM yyyy HH:mm')}"></td>
+                <td th:text="${a.patient.fullName}"></td>
+                <td th:text="${a.doctor.displayName}"></td>
+                <td><span th:replace="~{fragments/layout :: badge(${a.status})}"></span></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="text-muted" th:if="${appointments.empty}">No appointments found.</p>
+    <nav th:if="${appointments.totalPages > 1}">
+        <ul class="pagination">
+            <li class="page-item" th:classappend="${appointments.first} ? 'disabled'">
+                <a class="page-link" th:href="@{/admin/appointments(status=${status},page=${appointments.number - 1})}">Previous</a></li>
+            <li class="page-item disabled"><span class="page-link" th:text="${appointments.number + 1} + ' / ' + ${appointments.totalPages}"></span></li>
+            <li class="page-item" th:classappend="${appointments.last} ? 'disabled'">
+                <a class="page-link" th:href="@{/admin/appointments(status=${status},page=${appointments.number + 1})}">Next</a></li>
+        </ul>
+    </nav>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

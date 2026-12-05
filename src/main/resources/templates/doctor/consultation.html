@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Consultation')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <a th:href="@{/doctor/dashboard}" class="small">&larr; Dashboard</a>
+    <h1 class="h3 mt-2">Consultation with <span th:text="${appointment.patient.fullName}"></span></h1>
+
+    <div class="card mb-4"><div class="card-body">
+        <p class="mb-1"><strong>When:</strong> <span th:text="${#temporals.format(appointment.startTime, 'EEEE dd MMMM yyyy, HH:mm')}"></span></p>
+        <p class="mb-1"><strong>Status:</strong> <span th:replace="~{fragments/layout :: badge(${appointment.status})}"></span></p>
+        <p class="mb-1"><strong>Reason given by the patient:</strong> <span th:text="${appointment.reason}"></span></p>
+        <p class="mb-1" th:if="${profile.dateOfBirth != null}"><strong>Date of birth:</strong> <span th:text="${profile.dateOfBirth}"></span></p>
+        <p class="mb-0"><strong>Allergies:</strong>
+            <span th:text="${profile.allergies != null} ? ${profile.allergies} : 'none stated'"></span></p>
+    </div></div>
+
+    <div th:if="${consultation != null}">
+        <h2 class="h4">Documented consultation</h2>
+        <div th:replace="~{fragments/layout :: consultation(${consultation})}"></div>
+    </div>
+
+    <div th:if="${consultation == null and appointment.status.name() == 'IN_PROGRESS'}">
+        <h2 class="h4">Document the consultation</h2>
+        <form id="consultationForm" th:data-appointment-id="${appointment.id}">
+            <div class="mb-3">
+                <label class="form-label" for="notes">Notes</label>
+                <textarea class="form-control" id="notes" rows="5" maxlength="4000" required></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="diagnosis">Diagnosis summary</label>
+                <textarea class="form-control" id="diagnosis" rows="2" maxlength="2000" required></textarea>
+            </div>
+            <h3 class="h6">Prescriptions</h3>
+            <div id="prescriptions"></div>
+            <button type="button" id="addPrescription" class="btn btn-outline-primary btn-sm mb-3">+ Add prescription</button>
+            <div id="consultMsg"></div>
+            <div><button class="btn btn-success" type="submit">Complete consultation</button></div>
+        </form>
+    </div>
+
+    <p class="text-muted" th:if="${consultation == null and appointment.status.name() != 'IN_PROGRESS'}">
+        Consultation notes can be written once the consultation has been started.</p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/consultation.js}"></script>
+</body>
+</html>

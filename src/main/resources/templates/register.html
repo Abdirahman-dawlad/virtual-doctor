@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Register')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4" style="max-width: 720px">
+    <h1 class="h3 mb-4">Create an account</h1>
+    <form th:action="@{/register}" th:object="${form}" method="post" novalidate>
+        <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+            <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="accountType">I am a</label>
+            <select class="form-select" id="accountType" th:field="*{accountType}">
+                <option value="PATIENT">Patient</option>
+                <option value="DOCTOR">Doctor (needs admin approval)</option>
+            </select>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" for="firstName">First name</label>
+                <input class="form-control" id="firstName" th:field="*{firstName}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{firstName}"></div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="lastName">Last name</label>
+                <input class="form-control" id="lastName" th:field="*{lastName}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{lastName}"></div>
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="email">Email</label>
+                <input class="form-control" id="email" type="email" th:field="*{email}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{email}"></div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="password">Password</label>
+                <input class="form-control" id="password" type="password" th:field="*{password}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{password}"></div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="confirmPassword">Repeat password</label>
+                <input class="form-control" id="confirmPassword" type="password" th:field="*{confirmPassword}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{confirmPassword}"></div>
+            </div>
+        </div>
+
+        <div id="doctorFields" class="border rounded p-3 mt-3 d-none">
+            <h2 class="h6">Doctor details</h2>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="specialtyId">Specialty</label>
+                    <select class="form-select" id="specialtyId" th:field="*{specialtyId}">
+                        <option value="">Choose...</option>
+                        <option th:each="s : ${specialties}" th:value="${s.id}" th:text="${s.name}"></option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="licenseNumber">Medical license number</label>
+                    <input class="form-control" id="licenseNumber" th:field="*{licenseNumber}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="yearsOfExperience">Years of experience</label>
+                    <input class="form-control" id="yearsOfExperience" type="number" min="0" max="60" th:field="*{yearsOfExperience}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="consultationFee">Consultation fee (EUR)</label>
+                    <input class="form-control" id="consultationFee" type="number" min="1" step="0.01" th:field="*{consultationFee}">
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="bio">Short bio</label>
+                    <textarea class="form-control" id="bio" rows="3" maxlength="2000" th:field="*{bio}"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-check mt-3">
+            <input class="form-check-input" type="checkbox" id="gdprConsent" th:field="*{gdprConsent}" th:errorclass="is-invalid">
+            <label class="form-check-label" for="gdprConsent">
+                I agree that my data is processed to provide this service (GDPR consent). You can export or delete your data at any time.
+            </label>
+            <div class="invalid-feedback d-block" th:errors="*{gdprConsent}"></div>
+        </div>
+        <button class="btn btn-primary mt-4" type="submit">Register</button>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/register.js}"></script>
+</body>
+</html>

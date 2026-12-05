@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Prescription</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <style>@media print { .no-print { display: none; } }</style>
+</head>
+<body class="p-4">
+<div class="container" style="max-width: 800px">
+    <div class="d-flex justify-content-between align-items-start mb-4">
+        <div><h1 class="h3 mb-0">Prescription</h1><small class="text-muted">Virtual Doctor (demo)</small></div>
+        <button class="btn btn-primary no-print" onclick="window.print()">Print / save as PDF</button>
+    </div>
+    <p class="mb-1"><strong>Patient:</strong> <span th:text="${appointment.patient.fullName}"></span></p>
+    <p class="mb-1"><strong>Doctor:</strong> <span th:text="${appointment.doctor.displayName}"></span>,
+        <span th:text="${appointment.doctor.specialty.name}"></span> (license <span th:text="${appointment.doctor.licenseNumber}"></span>)</p>
+    <p class="mb-4"><strong>Consultation:</strong> <span th:text="${#temporals.format(appointment.startTime, 'dd MMM yyyy, HH:mm')}"></span></p>
+
+    <div th:each="p : ${consultation.prescriptions}" class="mb-4">
+        <table class="table table-bordered">
+            <thead class="table-light"><tr><th>Medication</th><th>Dosage</th><th>Frequency</th><th>Duration</th></tr></thead>
+            <tbody>
+            <tr th:each="i : ${p.items}">
+                <td th:text="${i.medication}"></td><td th:text="${i.dosage}"></td>
+                <td th:text="${i.frequency}"></td><td th:text="${i.durationDays} + ' days'"></td>
+            </tr>
+            </tbody>
+        </table>
+        <p th:if="${p.instructions != null}" th:text="${p.instructions}"></p>
+    </div>
+    <p class="small text-muted">Demo document created in a training project. It is not a valid medical prescription.</p>
+</div>
+</body>
+</html>

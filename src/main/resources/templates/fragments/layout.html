@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf?.token}">
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}">
+    <title th:text="${title} + ' | Virtual Doctor'">Virtual Doctor</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/}">&#9877; Virtual Doctor</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" th:href="@{/doctors}">Find a doctor</a></li>
+                <li class="nav-item" th:if="${isPatient}"><a class="nav-link" th:href="@{/patient/appointments}">My appointments</a></li>
+                <li class="nav-item" th:if="${isPatient}"><a class="nav-link" th:href="@{/patient/account}">Account &amp; privacy</a></li>
+                <li class="nav-item" th:if="${isDoctor}"><a class="nav-link" th:href="@{/doctor/dashboard}">Dashboard</a></li>
+                <li class="nav-item" th:if="${isDoctor}"><a class="nav-link" th:href="@{/doctor/availability}">Availability</a></li>
+                <li class="nav-item" th:if="${isAdmin}"><a class="nav-link" th:href="@{/admin/dashboard}">Dashboard</a></li>
+                <li class="nav-item" th:if="${isAdmin}"><a class="nav-link" th:href="@{/admin/specialties}">Specialties</a></li>
+                <li class="nav-item" th:if="${isAdmin}"><a class="nav-link" th:href="@{/admin/doctors}">Doctors</a></li>
+                <li class="nav-item" th:if="${isAdmin}"><a class="nav-link" th:href="@{/admin/appointments}">Appointments</a></li>
+            </ul>
+            <ul class="navbar-nav align-items-lg-center">
+                <li class="nav-item" th:unless="${loggedIn}"><a class="nav-link" th:href="@{/login}">Log in</a></li>
+                <li class="nav-item" th:unless="${loggedIn}"><a class="nav-link" th:href="@{/register}">Register</a></li>
+                <li class="nav-item" th:if="${loggedIn}"><span class="navbar-text me-3 small" th:text="${userEmail}"></span></li>
+                <li class="nav-item" th:if="${loggedIn}">
+                    <form th:action="@{/logout}" method="post" class="d-inline">
+                        <button class="btn btn-outline-light btn-sm" type="submit">Log out</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div th:fragment="flash" class="container mt-3">
+    <div class="alert alert-success" th:if="${successMsg}" th:text="${successMsg}"></div>
+    <div class="alert alert-danger" th:if="${errorMsg}" th:text="${errorMsg}"></div>
+</div>
+
+<span th:fragment="badge(s)" class="badge" th:classappend="${s.cssClass}" th:text="${#strings.replace(s, '_', ' ')}"></span>
+
+<footer th:fragment="footer" class="footer mt-5 py-4 bg-light border-top">
+    <div class="container small text-muted">
+        <strong>Virtual Doctor</strong> is a demo project. It does not replace medical advice or emergency care.
+        In an emergency call <strong>112</strong>. Payments are simulated; no real money is charged.
+    </div>
+</footer>
+
+<th:block th:fragment="scripts">
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/js/app.js}"></script>
+</th:block>
+
+<div th:fragment="consultation(c)">
+    <h5>Doctor's notes</h5>
+    <p style="white-space: pre-line" th:text="${c.notes}"></p>
+    <h5>Diagnosis</h5>
+    <p style="white-space: pre-line" th:text="${c.diagnosis}"></p>
+    <div th:each="p : ${c.prescriptions}" class="card mb-3">
+        <div class="card-header">Prescription <span class="text-muted small" th:text="${#temporals.format(p.issuedAt, 'dd MMM yyyy HH:mm')}"></span></div>
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item" th:each="i : ${p.items}">
+                <strong th:text="${i.medication}"></strong>:
+                <span th:text="${i.dosage}"></span>,
+                <span th:text="${i.frequency}"></span>,
+                <span th:text="${i.durationDays} + ' days'"></span>
+            </li>
+        </ul>
+        <div class="card-body small" th:if="${p.instructions != null}" th:text="${p.instructions}"></div>
+    </div>
+</div>
+</body>
+</html>

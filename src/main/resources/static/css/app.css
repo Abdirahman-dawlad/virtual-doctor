@@ -1,0 +1,4 @@
+body { min-height: 100vh; display: flex; flex-direction: column; background: #f8f9fb; }
+main { flex: 1 0 auto; }
+.hero { background: linear-gradient(135deg, #0d6efd 0%, #20c997 100%); }
+.card { border-radius: .75rem; }

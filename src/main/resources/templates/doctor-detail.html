@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${doctor.displayName})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card shadow-sm"><div class="card-body">
+                <h1 class="h3" th:text="${doctor.displayName}"></h1>
+                <span class="badge text-bg-info" th:text="${doctor.specialty.name}"></span>
+                <p class="mt-3 mb-1 text-muted" th:text="${doctor.yearsOfExperience} + ' years of experience'"></p>
+                <p class="fw-semibold" th:text="'Consultation fee: ' + ${#numbers.formatDecimal(doctor.consultationFee, 1, 2)} + ' EUR (30 min)'"></p>
+                <p th:if="${doctor.bio != null}" th:text="${doctor.bio}"></p>
+                <p class="small text-muted mb-0">Video consultations are not part of this demo; the appointment is booked and documented online.</p>
+            </div></div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card shadow-sm"><div class="card-body">
+                <h2 class="h5">Book an appointment</h2>
+
+                <div th:if="${isPatient}" id="booking" th:data-doctor-id="${doctor.id}">
+                    <label class="form-label" for="date">Choose a date</label>
+                    <input type="date" class="form-control mb-3" id="date" th:min="${minDate}" th:max="${maxDate}" style="max-width: 220px">
+                    <div id="slots" class="mb-3"></div>
+
+                    <form id="bookingForm" class="d-none border-top pt-3">
+                        <p>Selected time: <strong id="selectedTime"></strong></p>
+                        <div class="mb-3">
+                            <label class="form-label" for="reason">Reason for the visit</label>
+                            <textarea class="form-control" id="reason" name="reason" rows="3" maxlength="1000" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="paymentMethod">Payment (simulated)</label>
+                            <select class="form-select" id="paymentMethod" name="paymentMethod">
+                                <option value="DEMO_CARD">Demo credit card</option>
+                                <option value="DEMO_SEPA">Demo SEPA direct debit</option>
+                            </select>
+                            <div class="form-text">No real payment is made. Nothing is charged and no card data is requested.</div>
+                        </div>
+                        <button class="btn btn-primary" type="submit"
+                                th:text="'Pay ' + ${#numbers.formatDecimal(doctor.consultationFee, 1, 2)} + ' EUR (demo) and book'"></button>
+                    </form>
+                    <div id="bookingMsg" class="mt-3"></div>
+                </div>
+
+                <div th:unless="${isPatient}">
+                    <p th:if="${!loggedIn}">Please <a th:href="@{/login}">log in</a> or <a th:href="@{/register}">register</a> as a patient to book.</p>
+                    <p th:if="${loggedIn}" class="text-muted">Only patient accounts can book appointments.</p>
+                </div>
+            </div></div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/booking.js}"></script>
+</body>
+</html>

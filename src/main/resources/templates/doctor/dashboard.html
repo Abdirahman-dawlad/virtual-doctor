@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Doctor dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<main class="container py-4">
+    <h1 class="h3 mb-1" th:text="${doctor.displayName}"></h1>
+    <p class="text-muted" th:text="${doctor.specialty.name}"></p>
+    <div class="container px-0" th:if="${param.completed}"><div class="alert alert-success">Consultation saved and completed.</div></div>
+    <div class="alert alert-warning" th:unless="${doctor.approved}">
+        Your profile is waiting for admin approval. Patients cannot book you until you are approved.
+    </div>
+
+    <h2 class="h5 mt-4">New requests</h2>
+    <p class="text-muted" th:if="${requests.empty}">No pending requests.</p>
+    <div class="table-responsive" th:unless="${requests.empty}">
+        <table class="table align-middle">
+            <thead><tr><th>When</th><th>Patient</th><th>Reason</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${requests}">
+                <td th:text="${#temporals.format(a.startTime, 'EEE dd MMM, HH:mm')}"></td>
+                <td th:text="${a.patient.fullName}"></td>
+                <td th:text="${a.reason}"></td>
+                <td class="text-end text-nowrap">
+                    <form class="d-inline" method="post" th:action="@{/doctor/appointments/{id}/confirm(id=${a.id})}">
+                        <button class="btn btn-sm btn-success" type="submit">Confirm</button></form>
+                    <form class="d-inline" method="post" th:action="@{/doctor/appointments/{id}/reject(id=${a.id})}">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Reject</button></form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="h5 mt-4">Upcoming &amp; running consultations</h2>
+    <p class="text-muted" th:if="${upcoming.empty}">Nothing scheduled.</p>
+    <div class="table-responsive" th:unless="${upcoming.empty}">
+        <table class="table align-middle">
+            <thead><tr><th>When</th><th>Patient</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${upcoming}">
+                <td th:text="${#temporals.format(a.startTime, 'EEE dd MMM, HH:mm')}"></td>
+                <td th:text="${a.patient.fullName}"></td>
+                <td><span th:replace="~{fragments/layout :: badge(${a.status})}"></span></td>
+                <td class="text-end text-nowrap">
+                    <form class="d-inline" method="post" th:if="${a.status.name() == 'CONFIRMED'}"
+                          th:action="@{/doctor/appointments/{id}/start(id=${a.id})}">
+                        <button class="btn btn-sm btn-primary" type="submit">Start consultation</button></form>
+                    <a class="btn btn-sm btn-primary" th:if="${a.status.name() == 'IN_PROGRESS'}"
+                       th:href="@{/doctor/appointments/{id}(id=${a.id})}">Continue</a>
+                    <form class="d-inline" method="post" th:if="${a.status.name() == 'CONFIRMED'}"
+                          th:action="@{/doctor/appointments/{id}/cancel(id=${a.id})}">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Cancel</button></form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="h5 mt-4">Recently completed</h2>
+    <p class="text-muted" th:if="${recent.empty}">No completed consultations yet.</p>
+    <ul class="list-group" th:unless="${recent.empty}">
+        <li class="list-group-item d-flex justify-content-between" th:each="a : ${recent}">
+            <span><span th:text="${#temporals.format(a.startTime, 'dd MMM yyyy HH:mm')}"></span> &middot; <span th:text="${a.patient.fullName}"></span></span>
+            <a th:href="@{/doctor/appointments/{id}(id=${a.id})}">Open</a>
+        </li>
+    </ul>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

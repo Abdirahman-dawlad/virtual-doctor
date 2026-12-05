@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Specialties')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<main class="container py-4">
+    <h1 class="h3 mb-3">Specialties</h1>
+    <form class="row g-2 mb-4" method="post" th:action="@{/admin/specialties}">
+        <div class="col-md-3"><input class="form-control" name="name" placeholder="Name" required maxlength="100"></div>
+        <div class="col-md-6"><input class="form-control" name="description" placeholder="Description (optional)" maxlength="500"></div>
+        <div class="col-md-3"><button class="btn btn-primary w-100" type="submit">Add specialty</button></div>
+    </form>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Name</th><th>Description</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="s : ${specialties}">
+                <td colspan="2">
+                    <form class="row g-2" method="post" th:action="@{/admin/specialties/{id}/update(id=${s.id})}">
+                        <div class="col-md-4"><input class="form-control form-control-sm" name="name" th:value="${s.name}" required maxlength="100"></div>
+                        <div class="col-md-6"><input class="form-control form-control-sm" name="description" th:value="${s.description}" maxlength="500"></div>
+                        <div class="col-md-2"><button class="btn btn-sm btn-outline-primary" type="submit">Save</button></div>
+                    </form>
+                </td>
+                <td class="text-end">
+                    <form method="post" th:action="@{/admin/specialties/{id}/delete(id=${s.id})}">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

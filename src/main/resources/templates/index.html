@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container mt-3" th:if="${param.logout}"><div class="alert alert-info">You have been logged out.</div></div>
+<div class="container mt-3" th:if="${param.deleted}"><div class="alert alert-info">Your account has been deleted.</div></div>
+
+<section class="hero text-center text-white py-5">
+    <div class="container py-4">
+        <h1 class="display-5 fw-bold">See a doctor online, from home</h1>
+        <p class="lead">Choose a specialist, pick a free time slot and book your consultation in a minute.</p>
+        <a class="btn btn-light btn-lg" th:href="@{/doctors}">Find a doctor</a>
+    </div>
+</section>
+
+<main class="container py-4">
+    <h2 class="h4 mb-3">Specialties</h2>
+    <div class="mb-4">
+        <a class="btn btn-outline-primary me-2 mb-2" th:each="s : ${specialties}"
+           th:href="@{/doctors(specialtyId=${s.id})}" th:text="${s.name}"></a>
+    </div>
+
+    <h2 class="h4 mb-3">Our doctors</h2>
+    <div class="row g-3">
+        <div class="col-md-6 col-lg-4" th:each="d : ${doctors}">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title" th:text="${d.displayName}"></h5>
+                    <span class="badge text-bg-info" th:text="${d.specialty.name}"></span>
+                    <p class="small text-muted mt-2 mb-1" th:text="${d.yearsOfExperience} + ' years of experience'"></p>
+                    <p class="fw-semibold mb-0" th:text="${#numbers.formatDecimal(d.consultationFee, 1, 2)} + ' EUR'"></p>
+                </div>
+                <div class="card-footer bg-white border-0">
+                    <a class="btn btn-outline-primary w-100" th:href="@{/doctors/{id}(id=${d.id})}">View profile &amp; book</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

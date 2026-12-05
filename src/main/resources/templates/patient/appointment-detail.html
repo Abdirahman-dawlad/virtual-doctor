@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Appointment')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div class="alert alert-success" th:if="${param.booked}">Your appointment was booked. The doctor will confirm it shortly.</div>
+    <a th:href="@{/patient/appointments}" class="small">&larr; All appointments</a>
+    <h1 class="h3 mt-2">Appointment with <span th:text="${appointment.doctor.displayName}"></span></h1>
+    <div class="card mb-4"><div class="card-body">
+        <p class="mb-1"><strong>When:</strong> <span th:text="${#temporals.format(appointment.startTime, 'EEEE dd MMMM yyyy, HH:mm')}"></span></p>
+        <p class="mb-1"><strong>Specialty:</strong> <span th:text="${appointment.doctor.specialty.name}"></span></p>
+        <p class="mb-1"><strong>Status:</strong> <span th:replace="~{fragments/layout :: badge(${appointment.status})}"></span></p>
+        <p class="mb-1"><strong>Reason:</strong> <span th:text="${appointment.reason}"></span></p>
+        <p class="mb-0" th:if="${payment != null}">
+            <strong>Payment (simulated):</strong>
+            <span th:text="${#numbers.formatDecimal(payment.amount, 1, 2)} + ' EUR, ' + ${payment.status} + ', ref. ' + ${payment.reference}"></span>
+        </p>
+        <button class="btn btn-outline-danger btn-sm mt-3" type="button" th:if="${appointment.cancellable}"
+                th:attr="data-cancel-appointment=${appointment.id}">Cancel appointment</button>
+    </div></div>
+
+    <div th:if="${consultation != null}">
+        <h2 class="h4">Consultation result</h2>
+        <div th:replace="~{fragments/layout :: consultation(${consultation})}"></div>
+        <a class="btn btn-outline-secondary" target="_blank" th:if="${!consultation.prescriptions.empty}"
+           th:href="@{/patient/appointments/{id}/prescription(id=${appointment.id})}">Open printable prescription</a>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

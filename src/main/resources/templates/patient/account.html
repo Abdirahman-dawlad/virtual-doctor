@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Account')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+<main class="container py-4" style="max-width: 760px">
+    <h1 class="h3 mb-3">Account &amp; privacy</h1>
+    <p><strong th:text="${user.fullName}"></strong> &middot; <span th:text="${user.email}"></span></p>
+
+    <div class="card mb-4"><div class="card-body">
+        <h2 class="h5">Health profile</h2>
+        <form th:action="@{/patient/account/profile}" th:object="${profileForm}" method="post">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="dateOfBirth">Date of birth</label>
+                    <input class="form-control" type="date" id="dateOfBirth" th:field="*{dateOfBirth}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{dateOfBirth}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="phone">Phone</label>
+                    <input class="form-control" id="phone" th:field="*{phone}">
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="allergies">Allergies (visible to your treating doctors)</label>
+                    <textarea class="form-control" id="allergies" rows="2" maxlength="1000" th:field="*{allergies}"></textarea>
+                </div>
+            </div>
+            <button class="btn btn-primary mt-3" type="submit">Save</button>
+        </form>
+    </div></div>
+
+    <div class="card mb-4"><div class="card-body">
+        <h2 class="h5">Download my data</h2>
+        <p class="small text-muted">Get a JSON file with your account, profile, appointments, diagnoses and prescriptions.</p>
+        <a class="btn btn-outline-primary" th:href="@{/api/me/export}">Download export</a>
+    </div></div>
+
+    <div class="card border-danger"><div class="card-body">
+        <h2 class="h5 text-danger">Delete my account</h2>
+        <p class="small text-muted">Your login and personal data are anonymised and future appointments are cancelled and refunded.
+            Medical documentation of completed consultations must be kept by the doctor for the legal retention period, but is no longer linked to your name.</p>
+        <form th:action="@{/patient/account/delete}" method="post">
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="confirm" name="confirm" value="true">
+                <label class="form-check-label" for="confirm">Yes, delete my account permanently.</label>
+            </div>
+            <button class="btn btn-danger" type="submit">Delete account</button>
+        </form>
+    </div></div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

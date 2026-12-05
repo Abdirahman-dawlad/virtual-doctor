@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4" id="stats">
+    <h1 class="h3 mb-4">Admin dashboard</h1>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><div class="card text-center"><div class="card-body">
+            <div class="display-6" id="st-total">-</div><div class="text-muted small">Appointments</div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card text-center"><div class="card-body">
+            <div class="display-6" id="st-revenue">-</div><div class="text-muted small">Revenue (simulated)</div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card text-center"><div class="card-body">
+            <div class="display-6" id="st-patients">-</div><div class="text-muted small">Patients</div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card text-center"><div class="card-body">
+            <div class="display-6"><span id="st-doctors">-</span> <small class="fs-6 text-muted">(<span id="st-pending">-</span> pending)</small></div>
+            <div class="text-muted small">Active doctors</div></div></div></div>
+    </div>
+    <h2 class="h5">Appointments by status</h2>
+    <table class="table" style="max-width: 420px">
+        <thead><tr><th>Status</th><th>Count</th></tr></thead>
+        <tbody id="st-status"></tbody>
+    </table>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/admin-dashboard.js}"></script>
+</body>
+</html>
